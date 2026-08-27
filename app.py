@@ -31,7 +31,7 @@ from app_core.firebase import FirebaseClient
 from app_core.http import HttpClient
 from app_core.prompts import PROMPT_SISTEMA_TEXTO, PROMPT_SISTEMA_VISUAL
 
-st.set_page_config(page_title="Comunica IME", layout="centered")
+st.set_page_config(page_title="Demandas", layout="centered")
 
 CONFIG = load_config(st)
 HTTP = HttpClient()
@@ -2755,15 +2755,28 @@ def page_todas_solicitacoes(tipo_pagina: str = "ambas"):
             secao_por_tabela[table_id] = sec
 
             section_header(sec["titulo"], sec["status_ref"], len(sec["df"]))
-            doc_sel = selecionar_doc_na_tabela(
-                sec["df"],
-                colunas_tabela,
-                rename_map,
-                date_cols,
-                table_id,
-            )
-            selecao_por_tabela[table_id] = doc_sel
-            slot_detalhe_por_tabela[table_id] = st.empty()
+
+            if sec["sec_key"] == "finalizado":
+                with st.expander("Ver solicitações publicadas", expanded=False):
+                    doc_sel = selecionar_doc_na_tabela(
+                        sec["df"],
+                        colunas_tabela,
+                        rename_map,
+                        date_cols,
+                        table_id,
+                    )
+                    selecao_por_tabela[table_id] = doc_sel
+                    slot_detalhe_por_tabela[table_id] = st.empty()
+            else:
+                doc_sel = selecionar_doc_na_tabela(
+                    sec["df"],
+                    colunas_tabela,
+                    rename_map,
+                    date_cols,
+                    table_id,
+                )
+                selecao_por_tabela[table_id] = doc_sel
+                slot_detalhe_por_tabela[table_id] = st.empty()
 
         table_ids = [sec["table_id"] for sec in sections]
         prev_active_table = st.session_state.get(active_table_key, "")
